@@ -19,9 +19,9 @@ const PROTOCOL_COLORS: Record<Protocol, { bg: string; color: string }> = {
   DNS:   { bg: 'rgba(245, 158, 11, 0.12)',  color: '#F59E0B' },
   HTTP:  { bg: 'rgba(236, 72, 153, 0.12)',  color: '#EC4899' },
   HTTPS: { bg: 'rgba(66, 214, 197, 0.12)',  color: '#42D6C5' },
-  ICMP:  { bg: 'rgba(100, 116, 139, 0.12)', color: '#64748B' },
-  ARP:   { bg: 'rgba(100, 116, 139, 0.12)', color: '#64748B' },
-  Other: { bg: 'rgba(100, 116, 139, 0.12)', color: '#64748B' },
+  ICMP:  { bg: 'rgba(100, 116, 139, 0.12)', color: '#94A8C1' },
+  ARP:   { bg: 'rgba(100, 116, 139, 0.12)', color: '#94A8C1' },
+  Other: { bg: 'rgba(100, 116, 139, 0.12)', color: '#94A8C1' },
 };
 
 const STATUS_STYLES: Record<PacketStatus, { bg: string; color: string; label: string }> = {
@@ -32,7 +32,7 @@ const STATUS_STYLES: Record<PacketStatus, { bg: string; color: string; label: st
 };
 
 function SortIcon({ col, sort }: { col: SortKey; sort: SortConfig<NetworkPacket> | null }) {
-  if (!sort || sort.key !== col) return <ChevronsUpDown size={12} color="#64748B" />;
+  if (!sort || sort.key !== col) return <ChevronsUpDown size={12} color="#94A8C1" />;
   return sort.direction === 'asc'
     ? <ChevronUp size={12} color="#42D6C5" />
     : <ChevronDown size={12} color="#42D6C5" />;
@@ -82,11 +82,9 @@ export function ActivityTable({ packets }: ActivityTableProps) {
     >
       <div style={{ padding: '20px 20px 16px' }}>
         <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 14, fontWeight: 600 }}>
-          Recent Network Activity
+          Latest packets
         </h3>
-        <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-          Latest captured packets — illustrative sample data
-        </p>
+
       </div>
 
       <div style={{ overflowX: 'auto' }}>
@@ -100,7 +98,7 @@ export function ActivityTable({ packets }: ActivityTableProps) {
                   style={{
                     padding: '10px 16px',
                     textAlign: 'left',
-                    color: '#64748B',
+                    color: '#94A8C1',
                     fontSize: 11,
                     fontWeight: 600,
                     letterSpacing: '0.06em',

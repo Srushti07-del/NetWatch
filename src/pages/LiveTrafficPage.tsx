@@ -144,17 +144,6 @@ export function LiveTrafficPage() {
   }, []);
 
   // Mode-aware labels
-  const modeLabel = IS_DEMO_MODE ? 'Demo Mode' : 'API Mode';
-  const modeBadgeBg = IS_DEMO_MODE
-    ? 'rgba(66, 214, 197, 0.08)'
-    : 'rgba(59, 130, 246, 0.08)';
-  const modeBadgeBorder = IS_DEMO_MODE
-    ? '1px solid rgba(66, 214, 197, 0.2)'
-    : '1px solid rgba(59, 130, 246, 0.2)';
-  const modeDotColor = IS_DEMO_MODE ? '#42D6C5' : '#3B82F6';
-  const modeDotShadow = IS_DEMO_MODE
-    ? '0 0 6px rgba(66, 214, 197, 0.6)'
-    : '0 0 6px rgba(59, 130, 246, 0.6)';
   const sampleNote = IS_DEMO_MODE
     ? 'Illustrative sample data — not live traffic.'
     : 'Packet data from the configured API backend.';
@@ -202,9 +191,6 @@ export function LiveTrafficPage() {
 
   // Derived: metrics from the complete loaded dataset (not filtered)
   const totalPackets = packets.length;
-  const allowedPackets = packets.filter((p) => p.status === 'allowed').length;
-  const blockedPackets = packets.filter((p) => p.status === 'blocked').length;
-  const flaggedPackets = packets.filter((p) => p.status === 'flagged').length;
 
   // Derived: selected packet
   const selectedPacket = sorted.find((p) => p.id === selectedPacketId) ?? null;
@@ -253,10 +239,7 @@ export function LiveTrafficPage() {
               Packet-level network inspection.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ color: '#94A3B8', fontSize: 13, paddingTop: 8 }}>Loading packets…</div>
       </div>
@@ -307,10 +290,7 @@ export function LiveTrafficPage() {
               {sampleNote}
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: 48, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
           <span style={{ color: '#94A3B8', fontSize: 13 }}>No packets available</span>
@@ -324,41 +304,20 @@ export function LiveTrafficPage() {
 
   // Main content
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 20, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minHeight: 0 }}>
       {/* Page header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ margin: 0, color: '#F1F5F9', fontSize: 20, fontWeight: 700 }}>
-            Live Traffic
-          </h2>
-          <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 13 }}>
-            {sampleNote}
-          </p>
+
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-          <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-          <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-        </div>
+
       </div>
 
-      {/* Summary metrics */}
-      <div className="dashboard-metrics-grid">
-        <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500 }}>Total Packets</span>
-          <span style={{ color: '#F1F5F9', fontSize: 24, fontWeight: 700 }}>{formatCompact(totalPackets)}</span>
-        </div>
-        <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500 }}>Allowed</span>
-          <span style={{ color: '#10B981', fontSize: 24, fontWeight: 700 }}>{formatCompact(allowedPackets)}</span>
-        </div>
-        <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500 }}>Blocked</span>
-          <span style={{ color: '#EF4444', fontSize: 24, fontWeight: 700 }}>{formatCompact(blockedPackets)}</span>
-        </div>
-        <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: '16px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500 }}>Flagged</span>
-          <span style={{ color: '#F59E0B', fontSize: 24, fontWeight: 700 }}>{formatCompact(flaggedPackets)}</span>
-        </div>
+      <div className="packet-strip">
+        <strong>{totalPackets} recent packets</strong>
+        <span>{new Set(packets.map(packet => packet.sourceIp)).size} source IPs</span>
+        <span>{new Set(packets.map(packet => packet.protocol)).size} protocols</span>
+        <span>{totalPackets ? Math.round(packets.reduce((sum, packet) => sum + packet.packetSize, 0) / totalPackets) : 0} bytes on average</span>
       </div>
 
       {/* Filters + controls */}

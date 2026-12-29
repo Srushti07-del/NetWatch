@@ -68,28 +68,26 @@ export function TrafficChart({ data }: TrafficChartProps) {
     >
       <div style={{ marginBottom: 16 }}>
         <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 14, fontWeight: 600 }}>
-          Network Traffic
+          Hourly traffic · Mbps
         </h3>
-        <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-          Incoming vs outgoing bandwidth (Mbps) — illustrative sample data
-        </p>
+
       </div>
       <ResponsiveContainer width="100%" height={260}>
         <LineChart data={data} margin={{ top: 4, right: 8, left: -8, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#1E2D45" vertical={false} />
           <XAxis
             dataKey="time"
-            tick={{ fill: '#64748B', fontSize: 11 }}
+            tick={{ fill: '#94A8C1', fontSize: 11 }}
             axisLine={{ stroke: '#1E2D45' }}
             tickLine={false}
             interval={3}
           />
           <YAxis
-            tick={{ fill: '#64748B', fontSize: 11 }}
+            tick={{ fill: '#94A8C1', fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `${v}`}
-            unit=" Mbps"
+            width={62}
           />
           <Tooltip content={<CustomTooltip />} />
           <Legend
@@ -110,7 +108,7 @@ export function TrafficChart({ data }: TrafficChartProps) {
             type="monotone"
             dataKey="outgoing"
             name="Outgoing"
-            stroke="#3B82F6"
+            stroke="#9B98FF"
             strokeWidth={2}
             dot={false}
             activeDot={{ r: 4, fill: '#3B82F6' }}

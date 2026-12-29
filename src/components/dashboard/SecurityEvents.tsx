@@ -44,7 +44,7 @@ const SEVERITY_CONFIG: Record<
   },
   info: {
     icon: <CheckCircle size={14} />,
-    color: '#64748B',
+    color: '#94A8C1',
     bg: 'rgba(100, 116, 139, 0.08)',
     border: 'rgba(100, 116, 139, 0.2)',
     label: 'Info',
@@ -63,11 +63,9 @@ export function SecurityEvents({ events }: SecurityEventsProps) {
     >
       <div style={{ padding: '20px 20px 16px', borderBottom: '1px solid #1E2D45' }}>
         <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 14, fontWeight: 600 }}>
-          Recent Security Events
+          Recent alerts
         </h3>
-        <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-          Illustrative sample events — not live threat data
-        </p>
+
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -151,11 +149,11 @@ export function SecurityEvents({ events }: SecurityEventsProps) {
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 5, flexWrap: 'wrap' }}>
-                  <span style={{ color: '#64748B', fontSize: 11, fontFamily: 'monospace' }}>
+                  <span style={{ color: '#94A8C1', fontSize: 11, fontFamily: 'monospace' }}>
                     {event.sourceIp}
                   </span>
-                  <span style={{ color: '#64748B', fontSize: 11 }}>·</span>
-                  <span style={{ color: '#64748B', fontSize: 11 }}>
+                  <span style={{ color: '#94A8C1', fontSize: 11 }}>·</span>
+                  <span style={{ color: '#94A8C1', fontSize: 11 }}>
                     {timeAgo(event.timestamp)}
                   </span>
                 </div>

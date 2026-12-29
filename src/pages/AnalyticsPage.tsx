@@ -78,20 +78,7 @@ export function AnalyticsPage() {
   }, [copyFeedback]);
 
   // Mode-aware labels
-  const modeLabel = IS_DEMO_MODE ? 'Demo Mode' : 'API Mode';
-  const modeBadgeBg = IS_DEMO_MODE
-    ? 'rgba(66, 214, 197, 0.08)'
-    : 'rgba(59, 130, 246, 0.08)';
-  const modeBadgeBorder = IS_DEMO_MODE
-    ? '1px solid rgba(66, 214, 197, 0.2)'
-    : '1px solid rgba(59, 130, 246, 0.2)';
-  const modeDotColor = IS_DEMO_MODE ? '#42D6C5' : '#3B82F6';
-  const modeDotShadow = IS_DEMO_MODE
-    ? '0 0 6px rgba(66, 214, 197, 0.6)'
-    : '0 0 6px rgba(59, 130, 246, 0.6)';
-  const sampleNote = IS_DEMO_MODE
-    ? 'Illustrative sample analytics — not measurements from a live network.'
-    : 'Analytics data from the configured API backend.';
+
 
   // Derived data (available even during loading as null/empty defaults)
   const metrics = metricsResult.data;
@@ -170,10 +157,7 @@ export function AnalyticsPage() {
               Network traffic patterns, protocol distribution and activity insights.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ color: '#94A3B8', fontSize: 13, paddingTop: 8 }}>Loading analytics…</div>
       </div>
@@ -198,10 +182,7 @@ export function AnalyticsPage() {
               Network traffic patterns, protocol distribution and activity insights.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
           <span style={{ color: '#EF4444', fontSize: 13, fontWeight: 600 }}>Failed to load analytics</span>
@@ -218,22 +199,14 @@ export function AnalyticsPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 20, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minHeight: 0 }}>
       {!IS_DEMO_MODE && <History />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ margin: 0, color: '#F1F5F9', fontSize: 20, fontWeight: 700 }}>
-            Analytics
-          </h2>
-          <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 13 }}>
-            {sampleNote}
-          </p>
+
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
           <button
             onClick={handleRefresh}
             style={{
@@ -283,7 +256,7 @@ export function AnalyticsPage() {
           icon={<Activity size={18} />}
           iconColor="#42D6C5"
           iconBg="rgba(66, 214, 197, 0.1)"
-          supporting="Packets in current sample"
+          supporting="Current window"
         />
         <MetricCard
           title="Current Bandwidth"
@@ -307,7 +280,7 @@ export function AnalyticsPage() {
           icon={<Activity size={18} />}
           iconColor="#F59E0B"
           iconBg="rgba(245, 158, 11, 0.1)"
-          supporting="From recent packet sample"
+          supporting="Recent packets"
         />
       </div>
 
@@ -337,7 +310,7 @@ export function AnalyticsPage() {
               Top Talkers
             </h3>
             <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              Observed IPs from recent packet sample — derived, not network-wide
+              Top IPs by traffic volume
             </p>
           </div>
           <span style={{ color: '#94A3B8', fontSize: 12 }}>{packets.length} packets analyzed</span>
@@ -402,7 +375,7 @@ export function AnalyticsPage() {
               Packet Status Distribution
             </h3>
             <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              Observed packet statuses from recent sample
+              Packet status
             </p>
           </div>
           <span style={{ color: '#94A3B8', fontSize: 12 }}>{packets.length} packets</span>

@@ -10,7 +10,39 @@ import { ActivityTable } from '../components/dashboard/ActivityTable';
 import { MetricCard } from '../components/dashboard/MetricCard';
 import { ProtocolChart } from '../components/dashboard/ProtocolChart';
 import { SecurityEvents } from '../components/dashboard/SecurityEvents';
-import { TrafficChart } from '../components/dashboard/TrafficChart';
+import { AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
+import type { NetworkPacket } from '../types'
+
+function PacketSizes({ packets }: { packets: NetworkPacket[] }) {
+  const points = [...packets].sort((a,b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
+    .map((packet, index) => ({
+      position: index + 1,
+      time: new Date(packet.timestamp).toLocaleTimeString([], {hour12:false}),
+      bytes: packet.packetSize,
+    }))
+  return (
+    <section className="packet-chart">
+      <h3>Packet size <small>Bytes · oldest to newest</small></h3>
+      {points.length === 0 ? <p>Waiting for packets</p> :
+      <ResponsiveContainer width="100%" height={260}>
+        <AreaChart data={points} margin={{top:12,right:24,bottom:4,left:0}}>
+          <defs>
+            <linearGradient id="packet-fill" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="#49dac5" stopOpacity={0.38}/>
+              <stop offset="100%" stopColor="#49dac5" stopOpacity={0.01}/>
+            </linearGradient>
+          </defs>
+          <CartesianGrid vertical={false} stroke="#29394e" strokeDasharray="4 5"/>
+          <XAxis dataKey="position" tickFormatter={v => "#" + v} tick={{fill:'#a8b9cf',fontSize:11}} minTickGap={36} tickLine={false} axisLine={false}/>
+          <YAxis tick={{fill:'#a8b9cf',fontSize:11}} width={48} axisLine={false} tickLine={false}/>
+          <Tooltip labelFormatter={(_, entries) => entries[0]?.payload.time} contentStyle={{background:'#0d1829',border:'1px solid #304963',borderRadius:8}}/>
+          <Area dataKey="bytes" stroke="#52deca" strokeWidth={2} fill="url(#packet-fill)"
+            dot={points.length === 1} isAnimationActive={false}/>
+        </AreaChart>
+      </ResponsiveContainer>}
+    </section>
+  )
+}
 import { api, IS_DEMO_MODE } from '../services/api';
 import { useApi } from '../hooks/useApi';
 import { useCallback } from 'react';
@@ -33,16 +65,12 @@ export function OverviewPage() {
     (signal: AbortSignal) => api.getDashboardMetrics(signal),
     []
   );
-  const fetchTraffic = useCallback(
-    (signal: AbortSignal) => api.getTrafficData(signal),
-    []
-  );
   const fetchProtocols = useCallback(
     (signal: AbortSignal) => api.getProtocolDistribution(signal),
     []
   );
   const fetchPackets = useCallback(
-    (signal: AbortSignal) => api.getRecentPackets(10, signal),
+    (signal: AbortSignal) => api.getRecentPackets(100, signal),
     []
   );
   const fetchSecurity = useCallback(
@@ -51,28 +79,24 @@ export function OverviewPage() {
   );
 
   const metricsResult = useApi(fetchMetrics);
-  const trafficResult = useApi(fetchTraffic);
   const protocolResult = useApi(fetchProtocols);
   const packetsResult = useApi(fetchPackets);
   const securityResult = useApi(fetchSecurity);
 
   const loading =
     metricsResult.loading ||
-    trafficResult.loading ||
     protocolResult.loading ||
     packetsResult.loading ||
     securityResult.loading;
 
   const error =
     metricsResult.error ||
-    trafficResult.error ||
     protocolResult.error ||
     packetsResult.error ||
     securityResult.error;
 
   const refetchAll = () => {
     metricsResult.refetch();
-    trafficResult.refetch();
     protocolResult.refetch();
     packetsResult.refetch();
     securityResult.refetch();
@@ -80,7 +104,6 @@ export function OverviewPage() {
 
   // Graceful defaults for empty datasets
   const metrics = metricsResult.data ?? EMPTY_METRICS;
-  const trafficData = trafficResult.data ?? [];
   const protocolData = protocolResult.data ?? [];
   const packets = packetsResult.data ?? [];
   const securityEvents = securityResult.data ?? [];
@@ -230,60 +253,14 @@ export function OverviewPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      {/* Page intro */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h2 style={{ margin: 0, color: '#F1F5F9', fontSize: 20, fontWeight: 700 }}>
-            Network Overview
-          </h2>
-          <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 13 }}>
-            Monitor network activity, connected devices, and security events.
-          </p>
-        </div>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 7,
-            background: IS_DEMO_MODE
-              ? 'rgba(66, 214, 197, 0.08)'
-              : 'rgba(59, 130, 246, 0.08)',
-            border: IS_DEMO_MODE
-              ? '1px solid rgba(66, 214, 197, 0.2)'
-              : '1px solid rgba(59, 130, 246, 0.2)',
-            borderRadius: 8,
-            padding: '6px 14px',
-            flexShrink: 0,
-          }}
-        >
-          <div
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: IS_DEMO_MODE ? '#42D6C5' : '#3B82F6',
-              boxShadow: IS_DEMO_MODE
-                ? '0 0 6px rgba(66, 214, 197, 0.6)'
-                : '0 0 6px rgba(59, 130, 246, 0.6)',
-            }}
-          />
-          <span
-            style={{
-              color: IS_DEMO_MODE ? '#42D6C5' : '#3B82F6',
-              fontSize: 12,
-              fontWeight: 600,
-            }}
-          >
-            {IS_DEMO_MODE ? 'Demo Mode' : 'API Mode'}
-          </span>
-        </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div className="window-caption">
+        <span>{IS_DEMO_MODE ? 'Sample data' : 'Capture window · up to 2,000 packets'}</span>
+        <a href="/live-traffic">Inspect packets →</a>
       </div>
-
-      {/* Metric cards */}
       <div className="dashboard-metrics-grid">
         <MetricCard
-          title="Total Packets"
+          title="Packets"
           value={formatCompact(metrics.totalPackets)}
           icon={<Package size={18} />}
           iconColor="#42D6C5"
@@ -292,7 +269,7 @@ export function OverviewPage() {
           trendLabel={metrics.totalPacketsDelta !== null ? "vs last hour" : undefined}
         />
         <MetricCard
-          title="Bandwidth Usage"
+          title="Average bandwidth"
           value={`${metrics.bandwidthUsage} Mbps`}
           icon={<Activity size={18} />}
           iconColor="#3B82F6"
@@ -300,33 +277,32 @@ export function OverviewPage() {
           supporting={`Peak: ${metrics.bandwidthPeak} Mbps`}
         />
         <MetricCard
-          title="Active Devices"
-          value={metrics.activeDevices !== null ? String(metrics.activeDevices) : "N/A"}
+          title="Private IPs"
+          value={String(metrics.totalDevices)}
           icon={<Cpu size={18} />}
           iconColor="#8B5CF6"
           iconBg="rgba(139, 92, 246, 0.1)"
-          supporting={`${metrics.totalDevices} observed private IPs`}
+          supporting="Distinct addresses"
         />
         <MetricCard
-          title="Security Alerts"
+          title="Alerts"
           value={metrics.securityAlerts !== null ? String(metrics.securityAlerts) : "N/A"}
           icon={<AlertTriangle size={18} />}
           iconColor="#EF4444"
           iconBg="rgba(239, 68, 68, 0.1)"
           supporting={metrics.securityAlerts !== null ? `${metrics.criticalAlerts ?? 0} critical` : "No detection engine"}
-          trend={metrics.securityAlerts !== null && metrics.securityAlerts > 0 ? metrics.securityAlerts : undefined}
         />
       </div>
 
       {/* Traffic chart + protocol distribution */}
       <div className="dashboard-charts-grid">
-        <TrafficChart data={trafficData} />
+        <PacketSizes packets={packets} />
         <ProtocolChart data={protocolData} />
       </div>
 
       {/* Activity table + security events */}
       <div className="dashboard-activity-grid">
-        <ActivityTable packets={packets} />
+        <ActivityTable packets={packets.slice(-10)} />
         <SecurityEvents events={securityEvents} />
       </div>
     </div>

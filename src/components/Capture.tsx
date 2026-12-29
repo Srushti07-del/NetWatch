@@ -43,19 +43,24 @@ export function CaptureControls() {
     }
   }
   return <form className="capture-panel" onSubmit={e => {e.preventDefault(); void submit(e.currentTarget)}}>
-    <h3>Network capture · {data?.running ? 'Running' : data?.source}</h3>
-    <fieldset disabled={busy || data?.running}>
-      <label>Interface<select required name="interface">
+    <div className="capture-heading">
+      <h3>Network capture</h3>
+      <button className={data?.running ? 'stop' : 'primary'} disabled={busy || !data}>
+        {busy ? 'Please wait…' : data?.running ? 'Stop capture' : 'Start capture'}
+      </button>
+    </div>
+    <p>{data?.running ? 'Stop capture to change the adapter, filter or thresholds.' : 'Choose an adapter to start monitoring. Leave the filter blank to capture all traffic.'}</p>
+    <fieldset hidden={data?.running} disabled={busy || !data || data.running}>
+      <label>Network adapter<select required name="interface">
         <option value="">Select adapter</option>
         {data?.interfaces.map(name => <option key={name}>{name}</option>)}
       </select></label>
-      <label>Capture filter (BPF)<input name="filter" maxLength={256} placeholder="tcp port 443"/></label>
-      <label>Distinct ports for TCP / UDP alerts<input name="ports" type="number" min={2} max={65535} required defaultValue={5}/></label>
-      <label>Flag packets above (bytes)<input name="size" type="number" min={64} max={65535} required defaultValue={1500}/></label>
+      <label>Capture filter (optional BPF)<input name="filter" maxLength={256} placeholder="tcp port 443"/></label>
+      <label>Port scan threshold (distinct ports)<input name="ports" type="number" min={2} max={65535} required defaultValue={5}/></label>
+      <label>Packet size alert (bytes)<input name="size" type="number" min={64} max={65535} required defaultValue={1500}/></label>
     </fieldset>
-    <button disabled={busy || !data}>{data?.running ? 'Stop capture' : 'Start capture'}</button>
     <span role="alert">{message || error || data?.error}</span>
-    <p>Options apply when capture starts. Each window holds up to 2,000 packets. Session summaries are saved locally.</p>
+
   </form>
 }
 

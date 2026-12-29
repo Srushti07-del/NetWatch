@@ -15,7 +15,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
-import { IS_DEMO_MODE } from '../../services/api';
+
 
 interface NavItem {
   label: string;
@@ -116,33 +116,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         ))}
       </nav>
 
-      {/* Status indicator */}
-      {!collapsed && (
-        <div
-          style={{
-            padding: '12px 16px',
-            borderTop: '1px solid #1E2D45',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-          }}
-        >
-          <div
-            style={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              background: IS_DEMO_MODE ? '#42D6C5' : '#3B82F6',
-              boxShadow: IS_DEMO_MODE
-                ? '0 0 6px rgba(66, 214, 197, 0.6)'
-                : '0 0 6px rgba(59, 130, 246, 0.6)',
-            }}
-          />
-          <span style={{ color: '#94A3B8', fontSize: 12 }}>
-            {IS_DEMO_MODE ? 'Demo Mode' : 'API Mode'}
-          </span>
-        </div>
-      )}
+
 
       {/* Collapse toggle (desktop) */}
       <button

@@ -158,17 +158,6 @@ export function ThreatDetectionPage() {
   }, []);
 
   // Mode-aware labels
-  const modeLabel = IS_DEMO_MODE ? 'Demo Mode' : 'API Mode';
-  const modeBadgeBg = IS_DEMO_MODE
-    ? 'rgba(66, 214, 197, 0.08)'
-    : 'rgba(59, 130, 246, 0.08)';
-  const modeBadgeBorder = IS_DEMO_MODE
-    ? '1px solid rgba(66, 214, 197, 0.2)'
-    : '1px solid rgba(59, 130, 246, 0.2)';
-  const modeDotColor = IS_DEMO_MODE ? '#42D6C5' : '#3B82F6';
-  const modeDotShadow = IS_DEMO_MODE
-    ? '0 0 6px rgba(66, 214, 197, 0.6)'
-    : '0 0 6px rgba(59, 130, 246, 0.6)';
   const sampleNote = IS_DEMO_MODE
     ? 'Illustrative sample security events — not live threat detection.'
     : 'Security event data from the configured API backend.';
@@ -297,10 +286,7 @@ export function ThreatDetectionPage() {
               Security events, suspicious activity and incident investigation.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ color: '#94A3B8', fontSize: 13, paddingTop: 8 }}>Loading events…</div>
       </div>
@@ -320,10 +306,7 @@ export function ThreatDetectionPage() {
               Security events, suspicious activity and incident investigation.
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: 24, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
           <span style={{ color: '#EF4444', fontSize: 13, fontWeight: 600 }}>Failed to load events</span>
@@ -349,10 +332,7 @@ export function ThreatDetectionPage() {
               {sampleNote}
             </p>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-            <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-            <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-          </div>
+  
         </div>
         <div style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, padding: 48, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'center', textAlign: 'center' }}>
           <span style={{ color: '#94A3B8', fontSize: 13 }}>No events available</span>
@@ -365,21 +345,13 @@ export function ThreatDetectionPage() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 20, minHeight: 0 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, minHeight: 0 }}>
       {/* Page header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
-          <h2 style={{ margin: 0, color: '#F1F5F9', fontSize: 20, fontWeight: 700 }}>
-            Threat Detection
-          </h2>
-          <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 13 }}>
-            {sampleNote}
-          </p>
+
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, background: modeBadgeBg, border: modeBadgeBorder, borderRadius: 8, padding: '6px 14px' }}>
-          <div style={{ width: 7, height: 7, borderRadius: '50%', background: modeDotColor, boxShadow: modeDotShadow }} />
-          <span style={{ color: modeDotColor, fontSize: 12, fontWeight: 600 }}>{modeLabel}</span>
-        </div>
+
       </div>
 
       {/* Summary metrics */}

@@ -58,9 +58,7 @@ export function ProtocolChart({ data }: ProtocolChartProps) {
         <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 14, fontWeight: 600 }}>
           Protocol Distribution
         </h3>
-        <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-          Traffic breakdown by protocol — illustrative sample data
-        </p>
+
       </div>
 
       <ResponsiveContainer width="100%" height={200}>

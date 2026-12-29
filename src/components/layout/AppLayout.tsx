@@ -54,7 +54,7 @@ export function AppLayout() {
       />
 
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-        <Header monitoringStatus={monitoring} alertCount={count} />
+        <Header source={status?.source} monitoringStatus={monitoring} alertCount={count} />
 
         <main className="app-main-content">
           <div data-density={preferences?.tableDensity} style={{display:"contents"}}><Outlet /></div>

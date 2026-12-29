@@ -35,10 +35,10 @@ export function MetricCard({
         background: '#141F30',
         border: '1px solid #1E2D45',
         borderRadius: 12,
-        padding: '20px',
+        padding: '17px 19px',
         display: 'flex',
         flexDirection: 'column',
-        gap: 12,
+        gap: 7,
         transition: 'border-color 0.15s',
       }}
       onMouseEnter={(e) => {
@@ -75,7 +75,7 @@ export function MetricCard({
         <span
           style={{
             color: '#F1F5F9',
-            fontSize: 26,
+            fontSize: 29,
             fontWeight: 700,
             lineHeight: 1,
             letterSpacing: '-0.5px',
@@ -103,10 +103,10 @@ export function MetricCard({
           </span>
         )}
         {supporting && (
-          <span style={{ color: '#64748B', fontSize: 12 }}>{supporting}</span>
+          <span style={{ color: '#99ABC0', fontSize: 12 }}>{supporting}</span>
         )}
         {trendLabel && (
-          <span style={{ color: '#64748B', fontSize: 12 }}>{trendLabel}</span>
+          <span style={{ color: '#99ABC0', fontSize: 12 }}>{trendLabel}</span>
         )}
       </div>
     </div>
