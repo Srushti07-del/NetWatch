@@ -11,9 +11,9 @@ interface HeaderProps {
 }
 
 const STATUS_LABEL: Record<MonitoringStatus, string> = {
-  active:     'API',
+  active:     'Capturing',
   demo:       'Demo',
-  paused:     'Paused',
+  paused:     'Capture off',
   error:      'Error',
   connecting: 'Connecting',
 };

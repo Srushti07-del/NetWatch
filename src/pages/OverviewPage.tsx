@@ -13,6 +13,7 @@ import { SecurityEvents } from '../components/dashboard/SecurityEvents';
 import { TrafficChart } from '../components/dashboard/TrafficChart';
 import { api, IS_DEMO_MODE } from '../services/api';
 import { useApi } from '../hooks/useApi';
+import { useCallback } from 'react';
 import { formatCompact } from '../lib/formatters';
 import type { DashboardMetrics } from '../types';
 
@@ -28,11 +29,32 @@ const EMPTY_METRICS: DashboardMetrics = {
 };
 
 export function OverviewPage() {
-  const metricsResult = useApi((signal) => api.getDashboardMetrics(signal));
-  const trafficResult = useApi((signal) => api.getTrafficData(signal));
-  const protocolResult = useApi((signal) => api.getProtocolDistribution(signal));
-  const packetsResult = useApi((signal) => api.getRecentPackets(10, signal));
-  const securityResult = useApi((signal) => api.getSecurityEvents(signal));
+  const fetchMetrics = useCallback(
+    (signal: AbortSignal) => api.getDashboardMetrics(signal),
+    []
+  );
+  const fetchTraffic = useCallback(
+    (signal: AbortSignal) => api.getTrafficData(signal),
+    []
+  );
+  const fetchProtocols = useCallback(
+    (signal: AbortSignal) => api.getProtocolDistribution(signal),
+    []
+  );
+  const fetchPackets = useCallback(
+    (signal: AbortSignal) => api.getRecentPackets(10, signal),
+    []
+  );
+  const fetchSecurity = useCallback(
+    (signal: AbortSignal) => api.getSecurityEvents(signal),
+    []
+  );
+
+  const metricsResult = useApi(fetchMetrics);
+  const trafficResult = useApi(fetchTraffic);
+  const protocolResult = useApi(fetchProtocols);
+  const packetsResult = useApi(fetchPackets);
+  const securityResult = useApi(fetchSecurity);
 
   const loading =
     metricsResult.loading ||

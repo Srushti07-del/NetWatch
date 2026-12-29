@@ -51,7 +51,12 @@ interface SortState {
 }
 
 export function ConnectionsPage() {
-  const connectionsResult = useApi((signal) => api.getConnections(signal));
+  const fetchConnections = useCallback(
+    (signal: AbortSignal) => api.getConnections(signal),
+    []
+  );
+
+  const connectionsResult = useApi(fetchConnections);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -147,7 +152,7 @@ export function ConnectionsPage() {
     : '0 0 6px rgba(59, 130, 246, 0.6)';
   const sampleNote = IS_DEMO_MODE
     ? 'Illustrative sample data — not live connection monitoring.'
-    : 'Transport flow records derived from historical PCAP capture — not live streaming.';
+    : 'Transport flow records from the current capture window.';
 
   // Reset page when data or filters change
   useEffect(() => {

@@ -4,6 +4,8 @@ Exposes packet capture data through a REST API for the frontend dashboard.
 """
 
 import os
+import live
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Query, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -20,7 +22,17 @@ from analyzers.traffic_analyzer import (
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 PCAP_PATH = os.path.join(BACKEND_DIR, "captures", "sample.pcapng")
 
-app = FastAPI(title="NetWatch API", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app):
+    try:
+        yield
+    finally:
+        live.shutdown()
+
+
+app = FastAPI(lifespan=lifespan, title="NetWatch API", version="1.0.0")
+
+app.include_router(live.router)
 
 # Configure CORS for local Vite development origins.
 app.add_middleware(
@@ -31,7 +43,6 @@ app.add_middleware(
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ],
-    allow_origin_regex=r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -51,9 +62,12 @@ async def get_packets(
 ):
     """Return packets from the sample capture file."""
     # Check if the capture file exists before attempting to read it.
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["packets"][-limit:]
     packets = analyze_packets(PCAP_PATH, limit=limit)
     if packets is None:
         raise HTTPException(status_code=500, detail="Failed to read capture file")
@@ -63,9 +77,12 @@ async def get_packets(
 @app.get("/api/dashboard/metrics")
 async def get_dashboard_metrics_endpoint():
     """Return dashboard metrics from the capture analysis."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["dashboard_metrics"]
     metrics = get_dashboard_metrics(PCAP_PATH)
     if metrics is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")
@@ -75,9 +92,12 @@ async def get_dashboard_metrics_endpoint():
 @app.get("/api/traffic")
 async def get_traffic_endpoint():
     """Return traffic time series data from the capture."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["traffic_data"]
     traffic = get_traffic_data(PCAP_PATH)
     if traffic is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")
@@ -87,9 +107,12 @@ async def get_traffic_endpoint():
 @app.get("/api/protocols")
 async def get_protocols_endpoint():
     """Return protocol distribution from the capture."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["protocol_data"]
     protocols = get_protocol_distribution(PCAP_PATH)
     if protocols is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")
@@ -99,9 +122,12 @@ async def get_protocols_endpoint():
 @app.get("/api/devices")
 async def get_devices_endpoint():
     """Return device inventory from the capture analysis."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["devices"]
     devices = get_devices(PCAP_PATH)
     if devices is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")
@@ -111,9 +137,12 @@ async def get_devices_endpoint():
 @app.get("/api/connections")
 async def get_connections_endpoint():
     """Return connection flows from the capture analysis."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["connections"]
     connections = get_connections(PCAP_PATH)
     if connections is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")
@@ -123,9 +152,12 @@ async def get_connections_endpoint():
 @app.get("/api/security-events")
 async def get_security_events_endpoint():
     """Return security events detected in the capture analysis."""
-    if not os.path.exists(PCAP_PATH):
+    if live.snapshot is None and not os.path.exists(PCAP_PATH):
         raise HTTPException(status_code=404, detail="Capture file not found")
 
+    current = live.snapshot
+    if current is not None:
+        return current["security_events"]
     events = get_security_events(PCAP_PATH)
     if events is None:
         raise HTTPException(status_code=500, detail="Failed to analyze capture file")

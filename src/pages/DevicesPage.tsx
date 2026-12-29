@@ -48,7 +48,12 @@ interface SortState {
 }
 
 export function DevicesPage() {
-  const devicesResult = useApi((signal) => api.getDevices(signal));
+  const fetchDevices = useCallback(
+    (signal: AbortSignal) => api.getDevices(signal),
+    []
+  );
+
+  const devicesResult = useApi(fetchDevices);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -144,7 +149,7 @@ export function DevicesPage() {
     : '0 0 6px rgba(59, 130, 246, 0.6)';
   const sampleNote = IS_DEMO_MODE
     ? 'Illustrative sample data — not live network inventory.'
-    : 'Observed device inventory from historical PCAP capture — not live network presence.';
+    : 'Observed device inventory from the current capture window.';
 
   // Reset page when data or filters change
   useEffect(() => {

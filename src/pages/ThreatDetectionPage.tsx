@@ -69,7 +69,12 @@ interface SortState {
 }
 
 export function ThreatDetectionPage() {
-  const eventsResult = useApi((signal) => api.getSecurityEvents(signal));
+  const fetchEvents = useCallback(
+    (signal: AbortSignal) => api.getSecurityEvents(signal),
+    []
+  );
+
+  const eventsResult = useApi(fetchEvents);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');

@@ -6,159 +6,30 @@ Network Security Monitoring and Traffic Analysis Platform.
 
 NetWatch is being developed to monitor network traffic, inspect packets, identify devices, analyze connections, and detect suspicious network activity. The goal is to provide visibility into what is happening on a network, who is connected, and what those connections are doing.
 
-## Planned Features
+## Running locally on Windows
 
-- **Network Overview Dashboard** — high-level view of traffic volume, active connections, and device counts.
-- **Live Traffic Monitoring** — real-time view of packets moving across the network.
-- **Device Discovery** — identification of devices on the network.
-- **Connection Monitoring** — tracking of active and historical network connections.
-- **Threat Detection** — identification of suspicious or malicious network activity.
-- **Network Analytics** — charts and reports on traffic patterns over time.
+Install Node.js, Python and Npcap with Scapy support. From the NetWatch directory run in PowerShell:
 
-## Development Status
+    npm.cmd ci
+    python -m venv backend/.venv
+    backend/.venv/Scripts/python.exe -m pip install -r backend/requirements.txt
+    npm.cmd run dev:backend
 
-### Implemented (frontend only)
+In a second terminal set VITE_DEMO_MODE=false and VITE_API_BASE_URL=http://127.0.0.1:8000 in .env, then run npm.cmd run dev. Open http://localhost:5173. Use one backend worker bound to loopback. Demo mode uses fixtures.
 
-The frontend is implemented and includes the following pages and components:
+## Monitoring
 
-- **Overview** — network summary with metric cards and traffic charts.
-- **Live Traffic** — illustrative traffic feed.
-- **Devices** — device listing.
-- **Connections** — connection listing.
-- **Threat Detection** — security events listing.
-- **Analytics** — traffic analytics charts.
-- **Settings** — application settings placeholder.
-- **Layout** — sidebar navigation and header.
+Before capture the API reads backend/captures/sample.pcapng. In Settings select an adapter, optionally enter a BPF expression, set thresholds and start capture. Use an adapter you have permission to monitor. Npcap installation settings may require administrator access. Stop capture in Settings. Closing a tab leaves the backend running. Stopping retains the latest window until another start or backend restart.
 
-The frontend currently uses isolated illustrative mock data in `src/data/mockData.ts` and is **not yet connected to a real packet-capture engine**.
+Scapy collects batches for up to two seconds and pauses during analysis. High traffic can cause gaps. The parser handles IPv4 and ARP. Each 2,000-packet window starts fresh scan detection and flow aggregation. TCP SYN scans and UDP probes use distinct destination ports. Oversized frames produce one advisory per window. Offloading can affect observed lengths. Visible pages refresh every five seconds.
 
-### Planned (backend)
+Analytics shows up to 200 recent windows with UTC date filters, byte trends, record details and JSON download. SQLite stores summaries including network addresses in backend/history.sqlite3 until removed. Stop the backend before deleting this file to clear history. Raw working captures use a temporary directory. Notification preferences control the header count. Compact density reduces table spacing.
 
-The following backend work is planned and is **not yet implemented**:
+## Checks
 
-- **Python + FastAPI** backend exposing REST endpoints for the frontend.
-- Real network packet capture and inspection engine.
-- Live data streaming from the backend to the frontend via WebSockets or polling.
-- Persistent storage of devices, connections, and security events.
-
-## Technology Stack
-
-- **React** — UI library
-- **TypeScript** — type-safe JavaScript
-- **Vite** — build tool and dev server
-- **Tailwind CSS** — styling
-- **Recharts** — charts and data visualization
-- **Lucide React** — icons
-- **Python + FastAPI** — planned backend (not yet implemented)
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js (recommended 18 or newer)
-
-### Installation
-
-```bash
-npm install
-```
-
-### Development
-
-Start the Vite dev server:
-
-```bash
-npm run dev
-```
-
-The app will be available at `http://localhost:5173` by default.
-
-### Build
-
-Type-check and build for production:
-
-```bash
-npm run build
-```
-
-### Lint
-
-Run Oxlint:
-
-```bash
-npm run lint
-```
-
-### Preview
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
-
-## Project Structure
-
-```
-netwatch/
-├── public/
-│   ├── favicon.svg
-│   └── icons.svg
-├── src/
-│   ├── main.tsx              # Vite entry point
-│   ├── index.css             # Global styles and Tailwind theme
-│   ├── App.tsx               # Root router configuration
-│   ├── App.css
-│   ├── assets/
-│   │   ├── hero.png
-│   │   ├── react.svg
-│   │   └── vite.svg
-│   ├── components/
-│   │   ├── layout/
-│   │   │   ├── AppLayout.tsx
-│   │   │   ├── Header.tsx
-│   │   │   └── Sidebar.tsx
-│   │   ├── dashboard/
-│   │   │   ├── ActivityTable.tsx
-│   │   │   ├── MetricCard.tsx
-│   │   │   ├── ProtocolChart.tsx
-│   │   │   ├── SecurityEvents.tsx
-│   │   │   └── TrafficChart.tsx
-│   │   └── ui/
-│   │       └── PlaceholderPage.tsx
-│   ├── pages/
-│   │   ├── AnalyticsPage.tsx
-│   │   ├── ConnectionsPage.tsx
-│   │   ├── DevicesPage.tsx
-│   │   ├── LiveTrafficPage.tsx
-│   │   ├── OverviewPage.tsx
-│   │   ├── SettingsPage.tsx
-│   │   └── ThreatDetectionPage.tsx
-│   ├── data/
-│   │   └── mockData.ts       # Illustrative mock data (frontend only)
-│   ├── hooks/
-│   │   └── useApi.ts
-│   ├── lib/
-│   │   └── formatters.ts
-│   ├── services/
-│   │   └── api/
-│   │       └── index.ts
-│   └── types/
-│       └── index.ts
-├── index.html
-├── package.json
-├── vite.config.ts
-├── tsconfig.json
-├── tsconfig.app.json
-├── tsconfig.node.json
-├── .oxlintrc.json
-└── .gitignore
-```
-
-## Future Development
-
-The next phase of development is to replace the mock data with a real backend:
-
-- Implement a **Python + FastAPI** API that the frontend calls instead of using mock data.
-- Integrate a real **network packet-capture engine** to inspect live traffic.
-- Wire up the frontend pages to live backend data so device discovery, connection monitoring, and threat detection reflect actual network activity.
+    npm.cmd run build
+    node --experimental-strip-types --test src/hooks/useApi.test.mjs
+    cd backend
+    .venv/Scripts/python.exe test_integration.py
+    .venv/Scripts/python.exe test_packet_cache.py
+    .venv/Scripts/python.exe test_inflight.py

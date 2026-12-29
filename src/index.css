@@ -173,3 +173,12 @@ body {
     display: none !important;
   }
 }
+
+.capture-panel { background:#141f30; color:#cbd5e1; padding:20px; border:1px solid #253750; border-radius:12px; }
+.capture-panel fieldset { display:flex; flex-wrap:wrap; align-items:end; gap:16px; border:0; padding:12px 0; min-width:0; }
+.capture-panel label { display:grid; gap:6px; min-width:0; }
+.capture-panel :is(input,select,button) { color:white; background:#0d1726; padding:9px; border:1px solid #364964; border-radius:6px; max-width:100%; }
+.capture-panel button { background:#12665e; cursor:pointer; }
+.capture-panel summary { cursor:pointer; padding:10px 0; }
+.capture-panel [role=alert] { color:#fca5a5; margin-left:12px; }
+[data-density=compact] td { padding-block:4px !important; }

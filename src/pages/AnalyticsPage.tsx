@@ -1,3 +1,4 @@
+import { History } from '../components/Capture'
 /**
  * AnalyticsPage.tsx
  *
@@ -44,10 +45,27 @@ interface StatusCount {
 }
 
 export function AnalyticsPage() {
-  const metricsResult = useApi((signal) => api.getDashboardMetrics(signal));
-  const trafficResult = useApi((signal) => api.getTrafficData(signal));
-  const protocolResult = useApi((signal) => api.getProtocolDistribution(signal));
-  const packetsResult = useApi((signal) => api.getRecentPackets(50, signal));
+  const fetchMetrics = useCallback(
+    (signal: AbortSignal) => api.getDashboardMetrics(signal),
+    []
+  );
+  const fetchTraffic = useCallback(
+    (signal: AbortSignal) => api.getTrafficData(signal),
+    []
+  );
+  const fetchProtocols = useCallback(
+    (signal: AbortSignal) => api.getProtocolDistribution(signal),
+    []
+  );
+  const fetchPackets = useCallback(
+    (signal: AbortSignal) => api.getRecentPackets(50, signal),
+    []
+  );
+
+  const metricsResult = useApi(fetchMetrics);
+  const trafficResult = useApi(fetchTraffic);
+  const protocolResult = useApi(fetchProtocols);
+  const packetsResult = useApi(fetchPackets);
 
   // Copy feedback state
   const [copyFeedback, setCopyFeedback] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -201,7 +219,7 @@ export function AnalyticsPage() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 20, minHeight: 0 }}>
-      {/* Page header */}
+      {!IS_DEMO_MODE && <History />}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
         <div>
           <h2 style={{ margin: 0, color: '#F1F5F9', fontSize: 20, fontWeight: 700 }}>

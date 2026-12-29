@@ -11,11 +11,11 @@
  *   - Request cancellation via AbortController on supersede & unmount
  *   - Stale-response protection via monotonic request sequencing
  *   - Safe handling of component unmounting (prevents post-unmount updates)
- *   - Dependency-aware refresh (clears stale data when deps/mode change)
+ *   - Dependency-aware refresh (clears stale data when loader callback changes)
  *   - Stable refetch reference (avoids unnecessary re-renders)
  */
 
-import { type DependencyList, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface ApiRequestState<T> {
   data: T | null;
@@ -45,7 +45,7 @@ export function isAbortError(err: unknown): boolean {
 export interface ApiRequestController<T> {
   start: (
     fetcher: (signal: AbortSignal) => Promise<T>,
-    options?: { clearData?: boolean },
+    options?: { clearData?: boolean; background?: boolean },
   ) => Promise<void>;
   dispose: () => void;
   getState: () => ApiRequestState<T>;
@@ -94,7 +94,7 @@ export function createApiRequestController<T>(
 
       commit({
         data: options?.clearData ? null : state.data,
-        loading: true,
+        loading: !options?.background || state.data === null,
         error: null,
       });
 
@@ -152,7 +152,6 @@ export function createApiRequestController<T>(
 
 export function useApi<T>(
   fetchFn: (signal: AbortSignal) => Promise<T>,
-  deps: DependencyList = [],
 ): ApiState<T> {
   const [state, setState] = useState<ApiRequestState<T>>({
     data: null,
@@ -164,18 +163,16 @@ export function useApi<T>(
   const controllerRef = useRef<ApiRequestController<T> | null>(null);
   const hasMountedRef = useRef(false);
 
-  // Keep fetchRef in sync with the latest fetchFn (updated in effect, not during render)
   useEffect(() => {
+    // Keep fetchRef in sync with the current fetchFn
     fetchRef.current = fetchFn;
-  }, [fetchFn]);
 
-  useEffect(() => {
     const controller = createApiRequestController<T>((nextState) => {
       setState(nextState);
     });
     controllerRef.current = controller;
 
-    // Clear stale data when dependencies (e.g. mode) change after initial mount;
+    // Clear stale data when the loader callback changes after initial mount;
     // on initial mount data is already null and loading is already true.
     const isDependencyChange = hasMountedRef.current;
     hasMountedRef.current = true;
@@ -183,14 +180,25 @@ export function useApi<T>(
       clearData: isDependencyChange,
     });
 
+    let refreshing = false;
+    const refresh = () => {
+      if (!refreshing && !controller.getState().loading && !document.hidden) {
+        refreshing = true;
+        void controller.start((signal) => fetchRef.current(signal), { background: true })
+          .finally(() => { refreshing = false; });
+      }
+    };
+    const timer = window.setInterval(refresh, 5000);
+    window.addEventListener('capture-change', refresh);
     return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('capture-change', refresh);
       if (controllerRef.current === controller) {
         controllerRef.current = null;
       }
       controller.dispose();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [fetchFn]);
 
   const refetch = useCallback(() => {
     void controllerRef.current?.start((signal) => fetchRef.current(signal), {

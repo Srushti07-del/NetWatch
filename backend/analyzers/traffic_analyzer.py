@@ -67,7 +67,7 @@ def _is_private_unicast_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address
     )
 
 
-def _build_analysis_from_parsed_capture(capture: ParsedCapture) -> Dict[str, Any]:
+def _build_analysis_from_parsed_capture(capture: ParsedCapture, ports: int = 5, size: Optional[int] = None) -> Dict[str, Any]:
     """
     Build the complete analysis result from a ParsedCapture.
 
@@ -112,7 +112,7 @@ def _build_analysis_from_parsed_capture(capture: ParsedCapture) -> Dict[str, Any
     ambiguous_traffic_bytes = 0
 
     # Security event detector (heuristic reconnaissance detection)
-    security_detector = SecurityEventDetector()
+    security_detector = SecurityEventDetector(tcp_syn_threshold=ports, udp_probe_threshold=ports)
 
     # Iterate over pre-parsed packets
     for pkt in packets:
@@ -430,6 +430,21 @@ def _build_analysis_from_parsed_capture(capture: ParsedCapture) -> Dict[str, Any
 
     # 7. Security Events Detection:
     security_events = security_detector.evaluate()
+    oversized = [packet for packet in capture.packets if size is not None and packet.packet_size > size]
+    if oversized:
+        first = oversized[0]
+        security_events.append({
+            "id": "size-" + str(first.index),
+            "title": "Packet size threshold exceeded",
+            "description": f"{len(oversized)} packets exceeded {size} bytes. Check interface MTU and offloading.",
+            "severity": "medium",
+            "sourceIp": first.source_ip,
+            "destinationIp": first.destination_ip,
+            "timestamp": first.timestamp_iso,
+            "protocol": first.protocol,
+            "eventType": "anomaly",
+            "resolved": False,
+        })
 
     return {
         "total_packets": total_packets,

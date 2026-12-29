@@ -1,16 +1,4 @@
-/**
- * SettingsPage.tsx
- *
- * Configuration interface for NetWatch.
- *
- * Settings are split into:
- *   - Locally persisted preferences (saved to localStorage).
- *   - Display-only / backend-dependent settings (marked as requiring
- *     backend integration — changes cannot be applied yet).
- *
- * No settings are pretended to affect live capture, detection, or
- * backend behavior unless explicitly backed by the API service.
- */
+import { CaptureControls } from '../components/Capture';
 
 import { useCallback, useEffect, useState } from 'react';
 import {
@@ -20,8 +8,7 @@ import {
   Copy,
   Save,
   Shield,
-  SlidersHorizontal,
-  Wifi,
+
   X,
 } from 'lucide-react';
 import { API_BASE_URL, IS_DEMO_MODE } from '../services/api';
@@ -36,13 +23,6 @@ interface LocalSettings {
     high: boolean;
     medium: boolean;
   };
-  alertThresholds: {
-    criticalEvents: number;
-    highEvents: number;
-    mediumEvents: number;
-    packetSizeBytes: number;
-  };
-  captureFilter: string;
 }
 
 const DEFAULT_SETTINGS: LocalSettings = {
@@ -53,45 +33,7 @@ const DEFAULT_SETTINGS: LocalSettings = {
     high: true,
     medium: false,
   },
-  alertThresholds: {
-    criticalEvents: 10,
-    highEvents: 50,
-    mediumEvents: 100,
-    packetSizeBytes: 1500,
-  },
-  captureFilter: '',
 };
-
-interface StatusBadgeProps {
-  label: string;
-  type: 'available' | 'backend';
-}
-
-function StatusBadge(props: StatusBadgeProps) {
-  const { label, type } = props;
-  return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        background: type === 'available'
-          ? 'rgba(16, 185, 129, 0.1)'
-          : 'rgba(245, 158, 11, 0.1)',
-        color: type === 'available' ? '#10B981' : '#F59E0B',
-        fontSize: 11,
-        fontWeight: 600,
-        padding: '2px 8px',
-        borderRadius: 4,
-        textTransform: 'uppercase',
-        letterSpacing: '0.04em',
-      }}
-    >
-      {type === 'available' ? <CheckCircle size={10} /> : <AlertTriangle size={10} />}
-      {label}
-    </span>
-  );
-}
 
 export function SettingsPage() {
   const [settings, setSettings] = useState<LocalSettings>(DEFAULT_SETTINGS);
@@ -116,6 +58,8 @@ export function SettingsPage() {
     try {
       const next = { ...settings, ...pendingChanges };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      document.body.dataset.density = next.tableDensity;
+      window.dispatchEvent(new Event('capture-change'));
       setSettings(next);
       setPendingChanges({});
       setSaveStatus({ message: 'Settings saved locally', type: 'success' });
@@ -125,6 +69,7 @@ export function SettingsPage() {
   }, [settings, pendingChanges]);
 
   const handleReset = useCallback(() => {
+    setSettings(JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') ?? DEFAULT_SETTINGS);
     setPendingChanges({});
     setSaveStatus(null);
   }, []);
@@ -140,18 +85,13 @@ export function SettingsPage() {
   }, [saveStatus]);
 
   const setField = useCallback((path: string, value: unknown) => {
-    setPendingChanges((prev) => {
-      const keys = path.split('.');
-      const obj: Record<string, unknown> = {};
-      let cursor = obj;
-      for (let i = 0; i < keys.length - 1; i++) {
-        cursor[keys[i]] = {};
-        cursor = cursor[keys[i]] as Record<string, unknown>;
-      }
-      cursor[keys[keys.length - 1]] = value;
-      return { ...prev, ...obj } as Partial<LocalSettings>;
-    });
-  }, []);
+    const [, key] = path.split('.');
+    const changes = key
+      ? { notifications: { ...settings.notifications, [key]: value } }
+      : { [path]: value };
+    setPendingChanges(prev => ({ ...prev, ...changes }));
+    setSettings(prev => ({ ...prev, ...changes }));
+  }, [settings]);
 
   const modeLabel = IS_DEMO_MODE ? 'Demo Mode' : 'API Mode';
   const apiBaseUrl = API_BASE_URL || '(not configured)';
@@ -249,229 +189,7 @@ export function SettingsPage() {
         </div>
       )}
 
-      <section style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #1E2D45', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(66, 214, 197, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#42D6C5' }}>
-            <Wifi size={16} />
-          </div>
-          <div>
-            <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 15, fontWeight: 600 }}>
-              Network Interface
-            </h3>
-            <p style={{ margin: '2px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              Packet capture interface selection
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: 20, display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Capture Interface
-            </label>
-            <select
-              value={settings.captureFilter ? 'custom' : 'default'}
-              disabled
-              style={{
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#94A3B8',
-                padding: '8px 12px',
-                fontSize: 13,
-                cursor: 'not-allowed',
-              }}
-            >
-              <option value="default">No interface selected</option>
-              <option value="eth0">eth0 (illustrative)</option>
-              <option value="wlan0">wlan0 (illustrative)</option>
-              <option value="custom">Custom (illustrative)</option>
-            </select>
-            <span style={{ color: '#EF4444', fontSize: 11 }}>
-              Interface discovery requires backend integration.
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'start', gap: 10 }}>
-            <StatusBadge label="Requires backend" type="backend" />
-            <span style={{ color: '#94A3B8', fontSize: 12, marginLeft: 8 }}>
-              Selection does not affect packet capture until a backend discovery endpoint exists.
-            </span>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #1E2D45', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(66, 214, 197, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#42D6C5' }}>
-            <SlidersHorizontal size={16} />
-          </div>
-          <div>
-            <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 15, fontWeight: 600 }}>
-              Capture Filters
-            </h3>
-            <p style={{ margin: '2px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              BPF-style capture filter expression
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: 20, display: 'grid', gridTemplateColumns: '1fr', gap: 16 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Filter Expression
-            </label>
-            <input
-              type="text"
-              value={settings.captureFilter}
-              onChange={(e) => setField('captureFilter', e.target.value)}
-              placeholder="e.g. tcp port 443 or host 192.168.1.1"
-              style={{
-                flex: 1,
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#F1F5F9',
-                padding: '8px 12px',
-                fontSize: 13,
-                fontFamily: 'inherit',
-              }}
-            />
-            <div style={{ display: 'flex', gap: 8, fontSize: 11 }}>
-              <span style={{ color: '#94A3B8' }}>
-                {settings.captureFilter.length > 0 ? settings.captureFilter.length + ' chars' : 'Empty'}
-              </span>
-              <span style={{ color: settings.captureFilter.length > 0 ? '#10B981' : '#EF4444' }}>
-                {settings.captureFilter.length > 0 ? 'Valid format' : 'Empty filter'}
-              </span>
-            </div>
-            <p style={{ color: '#94A3B8', fontSize: 12, marginTop: 4 }}>
-              Example: tcp port 443, udp port 53, host 10.0.0.1, or
-              src net 192.168.0.0/16. Saving stores the expression locally;
-              applying it to capture requires backend integration.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #1E2D45', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B' }}>
-            <Shield size={16} />
-          </div>
-          <div>
-            <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 15, fontWeight: 600 }}>
-              Alert Thresholds
-            </h3>
-            <p style={{ margin: '2px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              Local alert sensitivity preferences
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Critical events
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={1000}
-              value={String(settings.alertThresholds.criticalEvents)}
-              onChange={(e) => {
-                const v = parseInt(e.target.value, 10);
-                if (!isNaN(v) && v >= 1 && v <= 1000) {
-                  setField('alertThresholds.criticalEvents', v);
-                }
-              }}
-              style={{
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#F1F5F9',
-                padding: '8px 12px',
-                fontSize: 13,
-              }}
-            />
-            <span style={{ color: '#64748B', fontSize: 11 }}>1 — 1000</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              High events
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={1000}
-              value={String(settings.alertThresholds.highEvents)}
-              onChange={(e) => {
-                const v = parseInt(e.target.value, 10);
-                if (!isNaN(v) && v >= 1 && v <= 1000) {
-                  setField('alertThresholds.highEvents', v);
-                }
-              }}
-              style={{
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#F1F5F9',
-                padding: '8px 12px',
-                fontSize: 13,
-              }}
-            />
-            <span style={{ color: '#64748B', fontSize: 11 }}>1 — 1000</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Medium events
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={1000}
-              value={String(settings.alertThresholds.mediumEvents)}
-              onChange={(e) => {
-                const v = parseInt(e.target.value, 10);
-                if (!isNaN(v) && v >= 1 && v <= 1000) {
-                  setField('alertThresholds.mediumEvents', v);
-                }
-              }}
-              style={{
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#F1F5F9',
-                padding: '8px 12px',
-                fontSize: 13,
-              }}
-            />
-            <span style={{ color: '#64748B', fontSize: 11 }}>1 — 1000</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <label style={{ color: '#94A3B8', fontSize: 12, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-              Max packet size (bytes)
-            </label>
-            <input
-              type="number"
-              min={64}
-              max={65535}
-              value={String(settings.alertThresholds.packetSizeBytes)}
-              onChange={(e) => {
-                const v = parseInt(e.target.value, 10);
-                if (!isNaN(v) && v >= 64 && v <= 65535) {
-                  setField('alertThresholds.packetSizeBytes', v);
-                }
-              }}
-              style={{
-                background: '#0D1726',
-                border: '1px solid #1E2D45',
-                borderRadius: 8,
-                color: '#F1F5F9',
-                padding: '8px 12px',
-                fontSize: 13,
-              }}
-            />
-            <span style={{ color: '#64748B', fontSize: 11 }}>64 — 65535</span>
-          </div>
-        </div>
-      </section>
+      {!IS_DEMO_MODE && <CaptureControls />}
 
       <section style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
         <div style={{ padding: '16px 20px', borderBottom: '1px solid #1E2D45', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -545,8 +263,7 @@ export function SettingsPage() {
             </label>
           </div>
           <span style={{ color: '#94A3B8', fontSize: 11, fontStyle: 'italic' }}>
-            Stored locally in the browser. Notifications are not delivered
-            without a backend notification service.
+            Choose which capture alerts count toward the header badge.
           </span>
         </div>
       </section>
@@ -642,59 +359,6 @@ export function SettingsPage() {
         </div>
       </section>
 
-      <section style={{ background: '#141F30', border: '1px solid #1E2D45', borderRadius: 12, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #1E2D45', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 28, height: 28, borderRadius: 7, background: 'rgba(245, 158, 11, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#F59E0B' }}>
-            <AlertTriangle size={16} />
-          </div>
-          <div>
-            <h3 style={{ margin: 0, color: '#F1F5F9', fontSize: 15, fontWeight: 600 }}>
-              Backend Integration Required
-            </h3>
-            <p style={{ margin: '2px 0 0', color: '#94A3B8', fontSize: 12 }}>
-              Features awaiting FastAPI backend
-            </p>
-          </div>
-        </div>
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'start', gap: 10, padding: '10px 16px', background: '#0D1726', border: '1px solid #1E2D45', borderRadius: 8 }}>
-            <AlertTriangle size={14} color="#F59E0B" />
-            <div>
-              <span style={{ color: '#F1F5F9', fontSize: 13, fontWeight: 600 }}>
-                Network Interface Discovery
-              </span>
-              <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-                No backend endpoint exists to enumerate interfaces.
-                Selection is illustrative only.
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'start', gap: 10, padding: '10px 16px', background: '#0D1726', border: '1px solid #1E2D45', borderRadius: 8 }}>
-            <AlertTriangle size={14} color="#F59E0B" />
-            <div>
-              <span style={{ color: '#F1F5F9', fontSize: 13, fontWeight: 600 }}>
-                Capture Filter Application
-              </span>
-              <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-                Filter expressions are stored locally but not applied to
-                packet capture without backend support.
-              </p>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'start', gap: 10, padding: '10px 16px', background: '#0D1726', border: '1px solid #1E2D45', borderRadius: 8 }}>
-            <AlertTriangle size={14} color="#F59E0B" />
-            <div>
-              <span style={{ color: '#F1F5F9', fontSize: 13, fontWeight: 600 }}>
-                API Reconfiguration
-              </span>
-              <p style={{ margin: '4px 0 0', color: '#94A3B8', fontSize: 12 }}>
-                VITE_API_BASE_URL and VITE_DEMO_MODE are build-time
-                variables. Rebuild required to change.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

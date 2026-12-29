@@ -36,3 +36,5 @@ __pycache__/
 
 # Python environment files
 .env
+
+backend/history.sqlite3*

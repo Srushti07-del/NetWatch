@@ -55,7 +55,12 @@ interface SortState {
 }
 
 export function LiveTrafficPage() {
-  const packetsResult = useApi((signal) => api.getRecentPackets(100, signal));
+  const fetchPackets = useCallback(
+    (signal: AbortSignal) => api.getRecentPackets(100, signal),
+    []
+  );
+
+  const packetsResult = useApi(fetchPackets);
 
   // Filter state
   const [searchQuery, setSearchQuery] = useState('');

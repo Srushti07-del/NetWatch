@@ -69,12 +69,13 @@ for i in range(5):
 print('Analyzing 5 distinct captures...')
 for i, path in enumerate(paths):
     result = analyze_capture(path)
-    with sc._IN_FLIGHT_RESULTS_LOCK:
-        count = len(sc._IN_FLIGHT_RESULTS)
+    with sc._FLIGHT_STATES_LOCK:
+        count = len(sc._FLIGHT_STATES)
+    assert count == 0
     pkts = result['total_packets'] if result else 'FAILED'
     print('  Capture {}: {} packets | in-flight: {}'.format(i, pkts, count))
 
-print('\nFinal _IN_FLIGHT_RESULTS: {} entries'.format(len(sc._IN_FLIGHT_RESULTS)))
+print('\nFinal _FLIGHT_STATES: {} entries'.format(len(sc._FLIGHT_STATES)))
 
 # Cleanup
 for path in paths:
